@@ -1,17 +1,24 @@
 digraph Activity {
- graph [rankdir=TB,bgcolor="transparent",pad=.3,nodesep=.28,ranksep=.42,fontname="Arial"];
- node [shape=box,style="rounded,filled",fillcolor="#ffffff",color="#0f766e",fontname="Arial",fontsize=10];
+ graph [rankdir=TB,bgcolor="transparent",pad=.25,nodesep=.32,ranksep=.45,fontname="Arial",splines=ortho];
+ node [shape=box,style="rounded,filled",fillcolor="#ffffff",color="#0f766e",fontname="Arial",fontsize=10,width=1.35,height=.48];
  edge [color="#31595a",fontname="Arial",fontsize=9];
- start [shape=circle,label="",width=.25,style=filled,fillcolor="#173f3f"];
- login [label="Mahasiswa memasukkan akun"];
- valid [shape=diamond,label="Akun valid?",fillcolor="#fff0c8",color="#f59e0b"];
- dash [label="Dashboard mahasiswa"];
- menu [label="Buka menu Rencana Studi"];
- periode [label="Ambil periode aktif dan kelas"];
+ start [shape=circle,label="",width=.24,height=.24,style=filled,fillcolor="#173f3f"];
+ login [label="Login mahasiswa"];
+ valid [shape=diamond,label="Akun valid?",fillcolor="#fff0c8",color="#f59e0b",width=1.1,height=.7];
+ dash [label="Dashboard"];
+ menu [label="Buka menu KRS"];
+ periode [label="Ambil periode aktif"];
  pilih [label="Pilih mata kuliah"];
- sks [shape=diamond,label="Total SKS <= 24?",fillcolor="#fff0c8",color="#f59e0b"];
+ sks [shape=diamond,label="SKS <= 24?",fillcolor="#fff0c8",color="#f59e0b",width=1.2,height=.7];
  simpan [label="Simpan detail KRS",fillcolor="#dff3e9"];
  gagal [label="Tampilkan pesan gagal",fillcolor="#fdebec",color="#b83e48"];
- end [shape=doublecircle,label="",width=.28,style=filled,fillcolor="#173f3f"];
- start->login->valid; valid->dash[label="Ya"]; valid->gagal[label="Tidak"]; dash->menu->periode->pilih->sks; sks->simpan[label="Ya"]; sks->gagal[label="Tidak"]; simpan->end; gagal->end;
+ end [shape=doublecircle,label="",width=.27,height=.27,style=filled,fillcolor="#173f3f"];
+ {rank=same; start; login; valid; dash; menu}
+ {rank=same; periode; pilih; sks; simpan; end}
+ start->login->valid->dash->menu;
+ menu->periode;
+ periode->pilih->sks->simpan->end;
+ valid->gagal [label="Tidak"];
+ sks->gagal [label="Tidak"];
+ gagal->end;
 }
