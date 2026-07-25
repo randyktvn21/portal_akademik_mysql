@@ -1,0 +1,15 @@
+<?php
+require_once dirname(__DIR__) . '/includes/auth.php';
+require_role('admin');
+if($_SERVER['REQUEST_METHOD']==='POST'){
+ verify_csrf();$mk=(int)($_POST['mata_kuliah_id']??0);$dosen=(int)($_POST['dosen_id']??0);$ta=(int)($_POST['tahun_akademik_id']??0);$kelas=strtoupper(trim((string)($_POST['kelas']??'A')));
+ if(!$mk||!$dosen||!$ta){flash('danger','Pilih mata kuliah, dosen, dan tahun akademik.');}else{try{$stmt=db()->prepare('INSERT INTO pengampu(mata_kuliah_id,dosen_id,tahun_akademik_id,kelas) VALUES(?,?,?,?)');$stmt->execute([$mk,$dosen,$ta,$kelas]);flash('success','Kelas pengampu ditambahkan.');}catch(PDOException $e){flash('danger','Kelas pengampu yang sama sudah tersedia.');}}
+ redirect('admin/pengampu.php');
+}
+$mk=db()->query('SELECT * FROM mata_kuliah ORDER BY kode_mk')->fetchAll();$dosen=db()->query('SELECT * FROM dosen ORDER BY nama')->fetchAll();$ta=db()->query('SELECT * FROM tahun_akademik ORDER BY id DESC')->fetchAll();
+$rows=db()->query('SELECT p.*,mk.kode_mk,mk.nama_mk,mk.sks,d.nama AS dosen,d.gelar,ta.nama AS tahun,ta.semester FROM pengampu p JOIN mata_kuliah mk ON mk.id=p.mata_kuliah_id JOIN dosen d ON d.id=p.dosen_id JOIN tahun_akademik ta ON ta.id=p.tahun_akademik_id ORDER BY p.id DESC')->fetchAll();
+$pageTitle='Kelas Pengampu';require dirname(__DIR__).'/includes/header.php';
+?>
+<div class="card"><h2>Tambah Kelas Pengampu</h2><form method="post" class="inline-form"><?=csrf_field()?><div><label>Mata Kuliah</label><select name="mata_kuliah_id" required><option value="">Pilih</option><?php foreach($mk as $x):?><option value="<?=e($x['id'])?>"><?=e($x['kode_mk'].' - '.$x['nama_mk'])?></option><?php endforeach;?></select></div><div><label>Dosen</label><select name="dosen_id" required><option value="">Pilih</option><?php foreach($dosen as $x):?><option value="<?=e($x['id'])?>"><?=e($x['nama'].' '.$x['gelar'])?></option><?php endforeach;?></select></div><div><label>Tahun Akademik</label><select name="tahun_akademik_id" required><option value="">Pilih</option><?php foreach($ta as $x):?><option value="<?=e($x['id'])?>"><?=e(academic_label($x))?></option><?php endforeach;?></select></div><div style="max-width:100px"><label>Kelas</label><input name="kelas" value="A" required></div><button class="btn btn-primary">Simpan</button></form></div>
+<div class="card" style="margin-top:18px"><div class="section-header"><h2>Daftar Kelas</h2><span class="badge"><?=count($rows)?> data</span></div><div class="table-wrap"><table><thead><tr><th>Periode</th><th>Kode</th><th>Mata Kuliah</th><th>Kelas</th><th>Dosen</th><th>SKS</th></tr></thead><tbody><?php foreach($rows as $r):?><tr><td><?=e($r['tahun'].' '.ucfirst($r['semester']))?></td><td><strong><?=e($r['kode_mk'])?></strong></td><td><?=e($r['nama_mk'])?></td><td><span class="badge badge-primary"><?=e($r['kelas'])?></span></td><td><?=e($r['dosen'].' '.$r['gelar'])?></td><td><?=e($r['sks'])?></td></tr><?php endforeach;?></tbody></table></div></div>
+<?php require dirname(__DIR__).'/includes/footer.php';?>
