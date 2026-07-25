@@ -1,0 +1,17 @@
+digraph Sequence {
+ graph [rankdir=LR,bgcolor="transparent",pad=.3,nodesep=.5,ranksep=.6,fontname="Arial"];
+ node [shape=box,style="rounded,filled",fillcolor="#ffffff",color="#0f766e",fontname="Arial",fontsize=10];
+ edge [color="#31595a",fontname="Arial",fontsize=9];
+ user [label="Pengguna"];
+ page [label="Halaman Login"];
+ auth [label="Auth PHP"];
+ db [label="MySQL"];
+ home [label="Dashboard Role"];
+ user->page [label="1. isi username & password"];
+ page->auth [label="2. POST + token CSRF"];
+ auth->db [label="3. cari akun aktif"];
+ db->auth [label="4. data akun"];
+ auth->auth [label="5. password_verify()"];
+ auth->home [label="6. buat session & redirect"];
+ home->user [label="7. tampilkan dashboard"];
+}

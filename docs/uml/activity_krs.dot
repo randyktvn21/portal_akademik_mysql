@@ -1,0 +1,17 @@
+digraph Activity {
+ graph [rankdir=TB,bgcolor="transparent",pad=.3,nodesep=.28,ranksep=.42,fontname="Arial"];
+ node [shape=box,style="rounded,filled",fillcolor="#ffffff",color="#0f766e",fontname="Arial",fontsize=10];
+ edge [color="#31595a",fontname="Arial",fontsize=9];
+ start [shape=circle,label="",width=.25,style=filled,fillcolor="#173f3f"];
+ login [label="Mahasiswa memasukkan akun"];
+ valid [shape=diamond,label="Akun valid?",fillcolor="#fff0c8",color="#f59e0b"];
+ dash [label="Dashboard mahasiswa"];
+ menu [label="Buka menu Rencana Studi"];
+ periode [label="Ambil periode aktif dan kelas"];
+ pilih [label="Pilih mata kuliah"];
+ sks [shape=diamond,label="Total SKS <= 24?",fillcolor="#fff0c8",color="#f59e0b"];
+ simpan [label="Simpan detail KRS",fillcolor="#dff3e9"];
+ gagal [label="Tampilkan pesan gagal",fillcolor="#fdebec",color="#b83e48"];
+ end [shape=doublecircle,label="",width=.28,style=filled,fillcolor="#173f3f"];
+ start->login->valid; valid->dash[label="Ya"]; valid->gagal[label="Tidak"]; dash->menu->periode->pilih->sks; sks->simpan[label="Ya"]; sks->gagal[label="Tidak"]; simpan->end; gagal->end;
+}

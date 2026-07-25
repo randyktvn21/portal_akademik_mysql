@@ -1,0 +1,17 @@
+digraph ClassDB {
+ graph [rankdir=LR,bgcolor="transparent",pad=.25,nodesep=.35,ranksep=.55,fontname="Arial"];
+ node [shape=record,style="rounded,filled",fillcolor="#fffdf8",color="#0f766e",fontname="Arial",fontsize=9];
+ edge [color="#31595a",fontname="Arial",fontsize=8];
+ users [label="{users|id PK\lusername\lemail\lpassword\lrole\lstatus\l}",fillcolor="#fff0c8",color="#f59e0b"];
+ mahasiswa [label="{mahasiswa|id PK\luser_id FK\lnim\lnama\ljk\lprodi\langkatan\l}"];
+ dosen [label="{dosen|id PK\luser_id FK\lnidn\lnama\lgelar\l}"];
+ tahun [label="{tahun_akademik|id PK\lnama\lsemester\lis_active\l}"];
+ mk [label="{mata_kuliah|id PK\lkode_mk\lnama_mk\lsks\lsemester\l}"];
+ pengampu [label="{pengampu|id PK\lmata_kuliah_id FK\ldosen_id FK\ltahun_akademik_id FK\lkelas\l}"];
+ krs [label="{krs|id PK\lmahasiswa_id FK\ltahun_akademik_id FK\ltanggal\lstatus\l}"];
+ detail [label="{krs_detail|id PK\lkrs_id FK\lpengampu_id FK\lnilai_angka\lnilai_huruf\lbobot\l}"];
+ users->mahasiswa [label="1 : 0..1"]; users->dosen [label="1 : 0..1"];
+ mahasiswa->krs [label="1 : N"]; tahun->krs [label="1 : N"];
+ tahun->pengampu [label="1 : N"]; mk->pengampu [label="1 : N"]; dosen->pengampu [label="1 : N"];
+ krs->detail [label="1 : N"]; pengampu->detail [label="1 : N"];
+}

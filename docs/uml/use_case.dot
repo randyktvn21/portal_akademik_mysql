@@ -1,0 +1,22 @@
+digraph UseCase {
+  graph [rankdir=LR, bgcolor="transparent", pad=0.35, nodesep=0.35, ranksep=0.75, fontname="Arial"];
+  node [fontname="Arial", fontsize=11]; edge [fontname="Arial", fontsize=9, color="#31595a"];
+  admin [shape=box, style="rounded,filled", fillcolor="#fff0c8", color="#f59e0b", label="ADMIN"];
+  dosen [shape=box, style="rounded,filled", fillcolor="#dcefeb", color="#0f766e", label="DOSEN"];
+  mhs [shape=box, style="rounded,filled", fillcolor="#dcefeb", color="#0f766e", label="MAHASISWA"];
+  subgraph cluster_system {
+    label="KAMPUSKU ACADEMIC"; color="#0f766e"; style="rounded,dashed"; penwidth=2;
+    login [shape=ellipse, label="Login multi-role", style=filled, fillcolor="#ffffff"];
+    data [shape=ellipse, label="Kelola data master", style=filled, fillcolor="#ffffff"];
+    periode [shape=ellipse, label="Kelola periode & kelas", style=filled, fillcolor="#ffffff"];
+    krs [shape=ellipse, label="Isi / ubah KRS", style=filled, fillcolor="#ffffff"];
+    nilai [shape=ellipse, label="Input nilai", style=filled, fillcolor="#ffffff"];
+    khs [shape=ellipse, label="Lihat KHS dan IPS", style=filled, fillcolor="#ffffff"];
+    ipk [shape=ellipse, label="Hitung / lihat IPK", style=filled, fillcolor="#fff7df"];
+    profil [shape=ellipse, label="Lihat profil", style=filled, fillcolor="#ffffff"];
+  }
+  admin -> login; admin -> data; admin -> periode;
+  dosen -> login; dosen -> nilai;
+  mhs -> login; mhs -> krs; mhs -> khs; mhs -> profil;
+  khs -> ipk [style=dashed, label="include"];
+}
