@@ -1,0 +1,18 @@
+<?php
+require_once dirname(__DIR__) . '/includes/auth.php';
+require_role('dosen');
+$stmt=db()->prepare('SELECT id FROM dosen WHERE user_id=?');$stmt->execute([current_user()['id']]);$dosenId=(int)$stmt->fetchColumn();
+$stmt=db()->prepare('SELECT p.id,mk.kode_mk,mk.nama_mk,mk.sks,p.kelas,ta.nama,ta.semester FROM pengampu p JOIN mata_kuliah mk ON mk.id=p.mata_kuliah_id JOIN tahun_akademik ta ON ta.id=p.tahun_akademik_id WHERE p.dosen_id=? ORDER BY p.id DESC');$stmt->execute([$dosenId]);$classes=$stmt->fetchAll();
+$selectedId=(int)($_GET['pengampu_id']??$_POST['pengampu_id']??($classes[0]['id']??0));
+$selected=null;foreach($classes as $c){if((int)$c['id']===$selectedId){$selected=$c;break;}}
+if($_SERVER['REQUEST_METHOD']==='POST'){
+ verify_csrf();if(!$selected){flash('danger','Kelas tidak valid.');redirect('dosen/nilai.php');}
+ foreach(($_POST['nilai']??[]) as $detailId=>$raw){$score=$raw===''?null:max(0,min(100,(float)$raw));[$letter,$weight]=grade_from_score($score);$stmt=db()->prepare('UPDATE krs_detail SET nilai_angka=?,nilai_huruf=?,bobot=? WHERE id=? AND pengampu_id=?');$stmt->execute([$score,$score===null?null:$letter,$score===null?null:$weight,(int)$detailId,$selectedId]);}
+ flash('success','Nilai berhasil disimpan dan huruf mutu dihitung otomatis.');redirect('dosen/nilai.php?pengampu_id='.$selectedId);
+}
+$students=[];if($selected){$stmt=db()->prepare('SELECT kd.id,m.nim,m.nama,kd.nilai_angka,kd.nilai_huruf,kd.bobot FROM krs_detail kd JOIN krs k ON k.id=kd.krs_id JOIN mahasiswa m ON m.id=k.mahasiswa_id WHERE kd.pengampu_id=? ORDER BY m.nim');$stmt->execute([$selectedId]);$students=$stmt->fetchAll();}
+$pageTitle='Isi Nilai Mahasiswa';require dirname(__DIR__).'/includes/header.php';
+?>
+<div class="card"><form method="get" class="inline-form"><div><label>Pilih Kelas</label><select name="pengampu_id" onchange="this.form.submit()"><option value="">Pilih kelas</option><?php foreach($classes as $c):?><option value="<?=e($c['id'])?>" <?=$selectedId===$c['id']?'selected':''?>><?=e($c['kode_mk'].' - '.$c['nama_mk'].' / Kelas '.$c['kelas'].' / '.$c['nama'].' '.ucfirst($c['semester']))?></option><?php endforeach;?></select></div></form></div>
+<?php if($selected):?><div class="card" style="margin-top:18px"><div class="section-header"><div><h2><?=e($selected['kode_mk'].' - '.$selected['nama_mk'])?></h2><small class="muted">Kelas <?=e($selected['kelas'])?> · <?=e($selected['sks'])?> SKS · <?=e($selected['nama'].' '.ucfirst($selected['semester']))?></small></div><span class="badge badge-primary"><?=count($students)?> mahasiswa</span></div><div class="note">Rentang nilai 0-100. Huruf mutu dan bobot dihitung otomatis saat disimpan.</div><form method="post" style="margin-top:14px"><?=csrf_field()?><input type="hidden" name="pengampu_id" value="<?=e($selectedId)?>"><div class="table-wrap"><table><thead><tr><th>No</th><th>NIM</th><th>Nama</th><th>Nilai Angka</th><th>Huruf</th><th>Bobot</th></tr></thead><tbody><?php if(!$students):?><tr><td colspan="6" class="empty-state">Belum ada mahasiswa mengambil kelas ini.</td></tr><?php endif;?><?php foreach($students as $i=>$s):?><tr><td><?=$i+1?></td><td><strong><?=e($s['nim'])?></strong></td><td><?=e($s['nama'])?></td><td style="width:160px"><input type="number" name="nilai[<?=e($s['id'])?>]" min="0" max="100" step="0.01" value="<?=e($s['nilai_angka'])?>"></td><td><span class="badge <?=$s['nilai_huruf']?'badge-success':''?>"><?=e($s['nilai_huruf']??'-')?></span></td><td><?=e($s['bobot']??'-')?></td></tr><?php endforeach;?></tbody></table></div><?php if($students):?><div class="form-actions"><button class="btn btn-primary">Simpan Semua Nilai</button></div><?php endif;?></form></div><?php endif;?>
+<?php require dirname(__DIR__).'/includes/footer.php';?>
