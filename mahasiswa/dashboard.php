@@ -1,0 +1,16 @@
+<?php
+require_once dirname(__DIR__) . '/includes/auth.php';
+require_role('mahasiswa');
+$stmt=db()->prepare('SELECT * FROM mahasiswa WHERE user_id=? LIMIT 1');$stmt->execute([current_user()['id']]);$mhs=$stmt->fetch();
+if(!$mhs){exit('Profil mahasiswa tidak ditemukan.');}
+$active=active_academic_year();
+$stmt=db()->prepare('SELECT kd.*,mk.sks FROM krs_detail kd JOIN krs k ON k.id=kd.krs_id JOIN pengampu p ON p.id=kd.pengampu_id JOIN mata_kuliah mk ON mk.id=p.mata_kuliah_id WHERE k.mahasiswa_id=?');$stmt->execute([$mhs['id']]);$allGrades=$stmt->fetchAll();$ipk=calculate_gpa($allGrades);
+$totalSks=0;foreach($allGrades as $g){if($g['nilai_huruf']!==null)$totalSks+=(int)$g['sks'];}
+$currentKrs=null;$currentCourses=[];if($active){$stmt=db()->prepare('SELECT * FROM krs WHERE mahasiswa_id=? AND tahun_akademik_id=? LIMIT 1');$stmt->execute([$mhs['id'],$active['id']]);$currentKrs=$stmt->fetch();if($currentKrs){$stmt=db()->prepare('SELECT mk.kode_mk,mk.nama_mk,mk.sks,p.kelas,d.nama AS dosen FROM krs_detail kd JOIN pengampu p ON p.id=kd.pengampu_id JOIN mata_kuliah mk ON mk.id=p.mata_kuliah_id JOIN dosen d ON d.id=p.dosen_id WHERE kd.krs_id=? ORDER BY mk.kode_mk');$stmt->execute([$currentKrs['id']]);$currentCourses=$stmt->fetchAll();}}
+$currentSks=array_sum(array_map(fn($x)=>(int)$x['sks'],$currentCourses));
+$pageTitle='Dashboard Mahasiswa';require dirname(__DIR__).'/includes/header.php';
+?>
+<div class="card hero-card"><div class="section-header"><div><span class="eyebrow" style="color:#dce4ff">Mahasiswa Aktif</span><h2>Halo, <?=e($mhs['nama'])?></h2><p class="muted"><?=e($mhs['nim'].' · '.$mhs['prodi'].' · Angkatan '.$mhs['angkatan'])?></p></div><a class="btn btn-secondary" href="<?=url('mahasiswa/krs.php')?>">Isi KRS</a></div></div>
+<div class="grid grid-3" style="margin-top:18px"><div class="card"><div class="stat-label">IPK Kumulatif</div><div class="kpi"><?=number_format($ipk,2)?></div><div class="progress"><span style="width:<?=min(100,$ipk/4*100)?>%"></span></div></div><div class="card stat-card"><div><div class="stat-label">SKS Lulus</div><div class="stat-value"><?=$totalSks?></div><small class="muted">Berdasarkan nilai yang sudah masuk</small></div><div class="stat-icon">✓</div></div><div class="card stat-card"><div><div class="stat-label">KRS Periode Aktif</div><div class="stat-value"><?=$currentSks?></div><small class="muted"><?=$active?e(academic_label($active)):'Belum aktif'?></small></div><div class="stat-icon">▤</div></div></div>
+<div class="card" style="margin-top:18px"><div class="section-header"><h2>Mata Kuliah Periode Aktif</h2><span class="badge badge-primary"><?=$currentSks?> SKS</span></div><div class="table-wrap"><table><thead><tr><th>Kode</th><th>Mata Kuliah</th><th>SKS</th><th>Kelas</th><th>Dosen</th></tr></thead><tbody><?php if(!$currentCourses):?><tr><td colspan="5" class="empty-state">KRS belum diisi pada periode aktif.</td></tr><?php endif;?><?php foreach($currentCourses as $c):?><tr><td><strong><?=e($c['kode_mk'])?></strong></td><td><?=e($c['nama_mk'])?></td><td><?=e($c['sks'])?></td><td><span class="badge badge-primary"><?=e($c['kelas'])?></span></td><td><?=e($c['dosen'])?></td></tr><?php endforeach;?></tbody></table></div></div>
+<?php require dirname(__DIR__).'/includes/footer.php';?>
