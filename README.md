@@ -1,6 +1,6 @@
 # KAMPUSKU Academic - PHP Native + MySQL
 
-Aplikasi Sistem Informasi Akademik sederhana dengan tampilan tema hijau-amber. Backend dibuat menggunakan PHP native tanpa framework dan database MySQL.
+Aplikasi Sistem Informasi Akademik sederhana
 
 ## Fitur
 - Login multi-role: Admin, Dosen, Mahasiswa.
@@ -9,7 +9,7 @@ Aplikasi Sistem Informasi Akademik sederhana dengan tampilan tema hijau-amber. B
 - Dosen melihat kelas yang diampu dan mengisi nilai angka.
 - Konversi nilai huruf dan bobot dilakukan otomatis.
 - Prepared statement PDO, password hash, CSRF token, output escaping, dan pembatasan role.
-- Antarmuka responsif dengan desain berbeda untuk proyek orang kedua.
+
 
 ## Instalasi
 1. Salin folder `portal_akademik_mysql` ke `htdocs` XAMPP.
@@ -24,5 +24,4 @@ Semua password: `Password123!`
 - Dosen: `dosen001`
 - Mahasiswa: `mhs001`
 
-## Identitas Mahasiswa
-Isi manual pada laporan: `[NAMA MAHASISWA]`, `[NIM]`, `[KELAS]`, dan `[LINK GITHUB]`.
+
